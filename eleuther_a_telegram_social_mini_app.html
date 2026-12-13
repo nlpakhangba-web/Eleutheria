@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Eleuthería — Social Mini App</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23352786'/%3E%3Cpath d='M38.2 39.5 A22.5 22.5 0 1 0 61.8 39.5' fill='none' stroke='%23FBF6EA' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M50 35.5 C46 27.5 36.5 24.2 25.2 24 C30.5 32.8 39.5 38.2 50 38.8 Z' fill='%23FF7F50'/%3E%3Cpath d='M50 35.5 C54 27.5 63.5 24.2 74.8 24 C69.5 32.8 60.5 38.2 50 38.8 Z' fill='%23FF7F50'/%3E%3Cpath d='M47.4 37.5 C47.2 42.5 48.2 46.8 50 50.2 C51.8 46.8 52.8 42.5 52.6 37.5 Z' fill='%23FF7F50'/%3E%3C/svg%3E" />
+  
+  <!-- Official Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            tg: {
+              bg: 'var(--tg-theme-bg-color, #ffffff)',
+              text: 'var(--tg-theme-text-color, #0f172a)',
+              hint: 'var(--tg-theme-hint-color, #64748b)',
+              link: 'var(--tg-theme-link-color, #2481cc)',
+              button: 'var(--tg-theme-button-color, #2481cc)',
+              buttonText: 'var(--tg-theme-button-text-color, #ffffff)',
+              secondaryBg: 'var(--tg-theme-secondary-bg-color, #f1f5f9)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar hiding for horizontal story reels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Instagram-style gradient story ring */
+    .story-ring {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+    .story-ring-tg {
+      background: linear-gradient(135deg, #2AABEE 0%, #229ED9 50%, #8B5CF6 100%);
+    }
+
+    /* Double-tap floating heart animation */
+    @keyframes popHeart {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+      30% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+      60% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0; }
+    }
+    .animate-pop-heart {
+      animation: popHeart 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Smooth bottom sheet & modal transitions */
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+
+    /* Safe area spacing for mobile devices & Telegram WebView */
+    body {
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 select-none">
+
+  <!-- ==================== PRE-SIGNUP 50 STARS (~$1.00 USD) PAYWALL GATE ==================== -->
+  <div id="paywall-gate" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col justify-between max-w-md mx-auto overflow-y-auto p-6">
+    <!-- Top Brand Header -->
+    <div class="flex items-center justify-between pt-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl overflow-hidden shadow-md bg-[#352786] flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="22" fill="#352786" />
+            <path d="M 38.2 39.5 A 22.5 22.5 0 1 0 61.8 39.5" fill="none" stroke="#FBF6EA" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M 50 35.5 C 46 27.5 36.5 24.2 25.2 24 C 30.5 32.8 39.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <path d="M 50 35.5 C 54 27.5 63.5 24.2 74.8 24 C 69.5 32.8 60.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <path d="M 47.4 37.5 C 47.2 42.5 48.2 46.8 50 50.2 C 51.8 46.8 52.8 42.5 52.6 37.5 Z" fill="#FF7F50" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-300 via-purple-200 to-[#FF7F50] bg-clip-text text-transparent">
+          Eleuthería
+        </span>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-amber-300 border border-amber-400/20">
+        Members Only
+      </span>
+    </div>
+
+    <!-- Center Hero & Onboarding Card -->
+    <div class="my-auto py-6 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-20 h-20 rounded-3xl mx-auto shadow-2xl shadow-indigo-950/80 overflow-hidden bg-[#352786] p-1 border border-white/15">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" rx="22" fill="#352786" />
+            <path d="M 38.2 39.5 A 22.5 22.5 0 1 0 61.8 39.5" fill="none" stroke="#FBF6EA" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M 50 35.5 C 46 27.5 36.5 24.2 25.2 24 C 30.5 32.8 39.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <path d="M 50 35.5 C 54 27.5 63.5 24.2 74.8 24 C 69.5 32.8 60.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <path d="M 47.4 37.5 C 47.2 42.5 48.2 46.8 50 50.2 C 51.8 46.8 52.8 42.5 52.6 37.5 Z" fill="#FF7F50" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight pt-1">Freedom to Share & Speak</h1>
+        <p class="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
+          Join an exclusive, spam-free Telegram social community. Post openly or switch on <span class="text-purple-300 font-semibold">Ghost Mode</span> anytime.
+        </p>
+      </div>
+
+      <!-- Perks List -->
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3 text-xs">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+            <i data-lucide="ghost" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-bold text-white">Anonymous Posts & Comments</div>
+            <div class="text-slate-400 text-[11px]">Toggle Ghost Mode to hide your identity anytime</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-bold text-white">100% Bot-Free Community</div>
+            <div class="text-slate-400 text-[11px]">One-time 50 Stars (~$1.00) pass prevents spam accounts</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="font-bold text-white">Verified Founding Member Badge</div>
+            <div class="text-slate-400 text-[11px]">Includes 250 bonus Stars to tip creators</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Setup Fields -->
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-200">Create Your Member Profile</span>
+          <span class="text-[10px] text-slate-400">Synced with Telegram</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Display Name</label>
+            <input type="text" id="signup-name-input" placeholder="Alex Builder" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Handle</label>
+            <input type="text" id="signup-username-input" placeholder="@alex_builder" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Pay 50 Stars CTA -->
+    <div class="space-y-2.5 pb-2">
+      <button id="pay-unlock-btn" onclick="initiateSignupPayment()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 hover:opacity-95 active:scale-98 transition flex items-center justify-center gap-2">
+        <span>⭐</span>
+        <span>Pay 50 Stars (~$1.00) & Join</span>
+      </button>
+      <p class="text-[10px] text-center text-slate-400">
+        One-time membership unlock via Telegram Stars (XTR). No recurring subscription.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main App Container (Centered mobile-first container on desktop, full width on mobile) -->
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-white dark:bg-slate-900 shadow-xl relative border-x border-slate-200/70 dark:border-slate-800">
+
+    <!-- ==================== TOP APP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl overflow-hidden shadow-sm shrink-0 flex items-center justify-center bg-[#352786]">
+          <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Eleuthería Logo">
+            <rect width="100" height="100" rx="22" fill="#352786" />
+            <!-- Cream open circular ring with rounded caps -->
+            <path d="M 38.2 39.5 A 22.5 22.5 0 1 0 61.8 39.5" fill="none" stroke="#FBF6EA" stroke-width="6.5" stroke-linecap="round" />
+            <!-- Left coral leaf -->
+            <path d="M 50 35.5 C 46 27.5 36.5 24.2 25.2 24 C 30.5 32.8 39.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <!-- Right coral leaf -->
+            <path d="M 50 35.5 C 54 27.5 63.5 24.2 74.8 24 C 69.5 32.8 60.5 38.2 50 38.8 Z" fill="#FF7F50" />
+            <!-- Downward center coral petal -->
+            <path d="M 47.4 37.5 C 47.2 42.5 48.2 46.8 50 50.2 C 51.8 46.8 52.8 42.5 52.6 37.5 Z" fill="#FF7F50" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-[#352786] via-indigo-600 to-[#FF7F50] dark:from-indigo-300 dark:via-purple-300 dark:to-[#FF7F50] bg-clip-text text-transparent">
+          Eleuthería
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Quick Anonymous Mode Pill -->
+        <button onclick="toggleGlobalAnonMode()" id="header-anon-btn" title="Toggle Anonymous Mode" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold active:scale-95 transition">
+          <i data-lucide="venetian-mask" class="w-3.5 h-3.5"></i>
+          <span id="header-anon-label" class="hidden sm:inline">Public</span>
+        </button>
+
+        <!-- Telegram Stars Balance Badge -->
+        <button onclick="openStarsWalletModal()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold active:scale-95 transition">
+          <span>⭐</span>
+          <span id="header-stars-count">250</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition active:scale-90">
+          <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Direct Messages / Share App Shortcut -->
+        <button onclick="shareAppToTelegram()" aria-label="Invite Friends" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-500 transition active:scale-90">
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Publish / Deployment Setup Button -->
+        <button onclick="openPublishModal()" aria-label="Publish and Deployment Setup" title="Publish & Setup" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-[#FF7F50] transition active:scale-90">
+          <i data-lucide="rocket" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: HOME FEED ==================== -->
+    <main id="view-home" class="view-section">
+      <!-- Stories Horizontal Bar -->
+      <section class="border-b border-slate-200/70 dark:border-slate-800 py-3">
+        <div id="stories-container" class="flex items-center gap-3.5 overflow-x-auto no-scrollbar px-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Feed Filter Pills (For You / Following) -->
+      <div class="flex items-center border-b border-slate-200/70 dark:border-slate-800 text-sm font-semibold">
+        <button onclick="setFeedFilter('all')" id="filter-all" class="flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-500 transition">
+          For You
+        </button>
+        <button onclick="setFeedFilter('following')" id="filter-following" class="flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition">
+          Following
+        </button>
+      </div>
+
+      <!-- Posts Stream -->
+      <div id="feed-container" class="divide-y divide-slate-200/70 dark:divide-slate-800">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: EXPLORE & SEARCH ==================== -->
+    <main id="view-explore" class="view-section hidden">
+      <div class="p-3 sticky top-14 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md space-y-2.5 border-b border-slate-200/70 dark:border-slate-800">
+        <!-- Search Input -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input 
+            type="text" 
+            id="explore-search-input" 
+            oninput="renderExplore()"
+            placeholder="Search creators, #tags, or posts..." 
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+          />
+        </div>
+
+        <!-- Category Chips -->
+        <div id="explore-categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 3-Column Visual Grid -->
+      <div id="explore-grid" class="grid grid-cols-3 gap-0.5 bg-slate-200 dark:bg-slate-800">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: NOTIFICATIONS / ACTIVITY ==================== -->
+    <main id="view-activity" class="view-section hidden">
+      <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-bold text-base">Activity & Notifications</h2>
+        <button onclick="markAllNotificationsRead()" class="text-xs font-semibold text-sky-500 hover:underline">Mark all read</button>
+      </div>
+      <div id="activity-list" class="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== TAB 4: USER PROFILE ==================== -->
+    <main id="view-profile" class="view-section hidden">
+      <div class="p-4 space-y-4">
+        <!-- Top Row: Avatar & Stats -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="relative">
+            <img id="profile-avatar" src="" alt="Profile Avatar" class="w-20 h-20 rounded-full object-cover ring-2 ring-sky-500 p-0.5 bg-white dark:bg-slate-900" />
+            <span class="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs shadow">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+
+          <div class="flex-1 flex justify-around text-center">
+            <div>
+              <div id="profile-posts-count" class="font-bold text-lg">0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Posts</div>
+            </div>
+            <div>
+              <div id="profile-followers-count" class="font-bold text-lg">1.4K</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Followers</div>
+            </div>
+            <div>
+              <div id="profile-following-count" class="font-bold text-lg">0</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">Following</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name, Handle & Bio -->
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 id="profile-name" class="font-bold text-base">Alex Builder</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/10 text-sky-500">Creator</span>
+            <span id="profile-member-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1">
+              ⭐ Founding Member
+            </span>
+          </div>
+          <p id="profile-username" class="text-xs text-slate-500 dark:text-slate-400 mb-1.5">@alex_builder</p>
+          <p id="profile-bio" class="text-sm text-slate-700 dark:text-slate-300 leading-snug">
+            Building Web3 & Social Mini Apps on Telegram 🚀 | Photography & Coffee ☕
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+          <button onclick="openEditProfileModal()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold text-xs transition active:scale-95">
+            Edit Profile
+          </button>
+          <button onclick="shareProfileToTelegram()" class="flex-1 py-2 px-3 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs transition active:scale-95 flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            Share Profile
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Sub-Tabs (My Posts / Anonymous / Saved) -->
+      <div class="flex border-y border-slate-200/70 dark:border-slate-800">
+        <button onclick="setProfileTab('posts')" id="ptab-posts" class="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 border-sky-500 text-sky-500">
+          <i data-lucide="grid" class="w-4 h-4"></i> All Posts
+        </button>
+        <button onclick="setProfileTab('anonymous')" id="ptab-anonymous" class="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">
+          <i data-lucide="venetian-mask" class="w-4 h-4"></i> Anonymous
+        </button>
+        <button onclick="setProfileTab('saved')" id="ptab-saved" class="flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">
+          <i data-lucide="bookmark" class="w-4 h-4"></i> Saved
+        </button>
+      </div>
+
+      <!-- Profile Media Grid -->
+      <div id="profile-grid" class="grid grid-cols-3 gap-0.5 bg-slate-200 dark:bg-slate-800 min-h-[200px]">
+        <!-- Populated by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== FIXED BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="bottom-nav fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800">
+      <div class="flex items-center justify-around h-14 px-2">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn p-2 flex flex-col items-center justify-center text-sky-500 transition active:scale-90">
+          <i data-lucide="home" class="w-6 h-6"></i>
+        </button>
+
+        <button onclick="switchTab('explore')" data-tab="explore" class="nav-btn p-2 flex flex-col items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition active:scale-90">
+          <i data-lucide="compass" class="w-6 h-6"></i>
+        </button>
+
+        <!-- Create Post Button (+) -->
+        <button onclick="openCreatePostModal()" aria-label="Create Post" class="p-2.5 -mt-3 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30 hover:opacity-95 transition active:scale-90">
+          <i data-lucide="plus" class="w-6 h-6"></i>
+        </button>
+
+        <button onclick="switchTab('activity')" data-tab="activity" class="nav-btn relative p-2 flex flex-col items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition active:scale-90">
+          <i data-lucide="heart" class="w-6 h-6"></i>
+          <span id="activity-badge" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn p-2 flex flex-col items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition active:scale-90">
+          <i data-lucide="user" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== MODAL 1: CREATE POST MODAL ==================== -->
+    <div id="modal-create-post" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <button onclick="closeModal('modal-create-post')" class="text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-medium">Cancel</button>
+          <h3 class="font-bold text-base">New Post</h3>
+          <button onclick="submitNewPost()" class="text-sm font-bold text-sky-500 hover:text-sky-600">Share</button>
+        </div>
+
+        <div class="mt-4 space-y-4">
+          <!-- Anonymous Mode Toggle Banner -->
+          <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div id="post-composer-avatar-box" class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center bg-[#352786] text-[#FBF6EA] shrink-0">
+                  <img id="post-composer-avatar" src="" alt="Author" class="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span id="post-composer-identity" class="text-xs font-bold">Alex Builder</span>
+                    <span id="post-composer-anon-badge" class="hidden px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded bg-[#352786] text-[#FF7F50]">Anonymous</span>
+                  </div>
+                  <p id="post-composer-hint" class="text-[11px] text-slate-500 dark:text-slate-400">Posting publicly with your profile</p>
+                </div>
+              </div>
+
+              <!-- Toggle Switch -->
+              <button type="button" role="switch" id="post-anon-switch" onclick="togglePostAnon()" class="w-11 h-6 rounded-full bg-slate-300 dark:bg-slate-700 p-0.5 transition-colors duration-200 flex items-center">
+                <span id="post-anon-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0"></span>
+              </button>
+            </div>
+
+            <!-- Anonymous Alias Controls (Visible when Anonymous Mode ON) -->
+            <div id="post-anon-alias-bar" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <span>Alias:</span>
+                <span id="post-anon-alias-text" class="font-bold text-[#352786] dark:text-[#FF7F50]">Ghost #4821</span>
+              </div>
+              <button type="button" onclick="shuffleAnonAlias()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold flex items-center gap-1 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-95 transition">
+                <i data-lucide="shuffle" class="w-3 h-3 text-[#FF7F50]"></i> Shuffle Alias
+              </button>
+            </div>
+          </div>
+
+          <!-- Post Format Selector (Photo vs Text Confession Card) -->
+          <div class="flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+            <button type="button" id="post-mode-photo" onclick="setPostMediaMode('photo')" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-xs text-slate-900 dark:text-white transition">
+              📸 Photo Post
+            </button>
+            <button type="button" id="post-mode-text" onclick="setPostMediaMode('text')" class="flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">
+              🎭 Text / Confession Card
+            </button>
+          </div>
+
+          <!-- Image Upload / Preview Box -->
+          <div id="post-photo-wrapper" class="space-y-3">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-700 aspect-square max-h-60 mx-auto flex flex-col items-center justify-center">
+              <img id="new-post-preview" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80" alt="Preview" class="w-full h-full object-cover" />
+              <label for="post-file-input" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/75 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer hover:bg-black transition">
+                <i data-lucide="camera" class="w-4 h-4"></i> Upload Photo
+              </label>
+              <input type="file" id="post-file-input" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+            </div>
+
+            <!-- Quick Preset Photos -->
+            <div>
+              <p class="text-xs font-semibold text-slate-500 mb-2">Or pick a quick preset photo:</p>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar" id="preset-photos-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Text Card Style Picker (Visible in Text / Confession Mode) -->
+          <div id="post-textcard-wrapper" class="hidden space-y-2.5">
+            <div id="textcard-live-preview" class="w-full aspect-[4/3] rounded-2xl p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-[#352786] via-indigo-900 to-[#FF7F50] text-[#FBF6EA] shadow-inner relative overflow-hidden">
+              <span class="text-[10px] uppercase tracking-widest opacity-75 mb-2 font-bold">Eleuthería Whisper</span>
+              <p id="textcard-preview-copy" class="font-bold text-base leading-snug line-clamp-5">Write your thought or confession below...</p>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-500">Card Theme:</span>
+              <div class="flex gap-2">
+                <button type="button" onclick="setTextCardTheme('eleutheria')" class="w-6 h-6 rounded-full bg-gradient-to-br from-[#352786] to-[#FF7F50] ring-2 ring-offset-2 ring-sky-500 dark:ring-offset-slate-900"></button>
+                <button type="button" onclick="setTextCardTheme('midnight')" class="w-6 h-6 rounded-full bg-gradient-to-br from-slate-900 via-purple-950 to-indigo-800"></button>
+                <button type="button" onclick="setTextCardTheme('sunset')" class="w-6 h-6 rounded-full bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500"></button>
+                <button type="button" onclick="setTextCardTheme('ocean')" class="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-600 via-sky-700 to-indigo-900"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Caption / Thought Input -->
+          <div>
+            <textarea id="new-post-caption" oninput="updateTextCardPreview()" rows="3" placeholder="Write a caption or share an anonymous thought... Use #hashtags!" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+          </div>
+
+          <!-- Category & Location -->
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="new-post-location" placeholder="📍 Add location (optional)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <select id="new-post-category" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="Trending">🔥 Trending</option>
+              <option value="Confessions">🎭 Confessions</option>
+              <option value="Photography">📸 Photography</option>
+              <option value="Crypto & Tech">💎 Crypto & Tech</option>
+              <option value="Travel">✈️ Travel</option>
+              <option value="Art">🎨 Art</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: COMMENTS DRAWER ==================== -->
+    <div id="modal-comments" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl shadow-2xl animate-slide-up flex flex-col max-h-[82vh]">
+        <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <span class="w-6"></span>
+          <h3 class="font-bold text-sm">Comments</h3>
+          <button onclick="closeModal('modal-comments')" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div id="comments-list" class="p-4 overflow-y-auto flex-1 space-y-3.5 min-h-[200px]">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Anonymous Comment Toggle Strip -->
+        <div class="px-4 py-2 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="venetian-mask" class="w-4 h-4 text-[#FF7F50]"></i>
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Comment Anonymously</span>
+            <span id="comment-anon-alias-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#352786] text-[#FBF6EA]">Ghost #4821</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="comment-shuffle-btn" onclick="shuffleAnonAlias()" class="hidden text-[11px] font-semibold text-sky-500 hover:underline">Shuffle</button>
+            <button type="button" role="switch" id="comment-anon-switch" onclick="toggleCommentAnon()" class="w-10 h-5 rounded-full bg-slate-300 dark:bg-slate-700 p-0.5 transition-colors duration-200 flex items-center">
+              <span id="comment-anon-knob" class="w-4 h-4 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0"></span>
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="submitComment(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900">
+          <div id="comment-input-avatar-wrap" class="w-8 h-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[#352786]">
+            <img id="comment-user-avatar" src="" class="w-full h-full object-cover" />
+          </div>
+          <input type="text" id="comment-input" placeholder="Add a comment..." required class="flex-1 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button type="submit" class="px-3.5 py-2 rounded-full bg-sky-500 text-white text-xs font-bold hover:bg-sky-600 transition">Post</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: FULLSCREEN STORY VIEWER ==================== -->
+    <div id="modal-story-viewer" class="fixed inset-0 z-50 hidden bg-black text-white flex flex-col justify-between max-w-md mx-auto">
+      <!-- Top Progress & Author Info -->
+      <div class="p-3 z-10 bg-gradient-to-b from-black/70 to-transparent space-y-2.5">
+        <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden">
+          <div id="story-progress-bar" class="h-full bg-white w-0 transition-all duration-100 linear"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img id="story-viewer-avatar" src="" class="w-9 h-9 rounded-full object-cover border border-white/50" />
+            <div>
+              <div id="story-viewer-username" class="text-sm font-bold leading-none">username</div>
+              <div id="story-viewer-time" class="text-[11px] text-white/75 mt-0.5">2h ago</div>
+            </div>
+          </div>
+          <button onclick="closeStoryViewer()" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Story Media & Tap Zones -->
+      <div class="relative flex-1 flex items-center justify-center overflow-hidden" onclick="nextStory()">
+        <img id="story-viewer-image" src="" class="w-full h-full object-cover" />
+        <div id="story-viewer-caption" class="absolute bottom-8 inset-x-4 text-center bg-black/55 backdrop-blur-md px-4 py-2.5 rounded-2xl text-sm font-medium">
+          Story caption here
+        </div>
+      </div>
+
+      <!-- Bottom Quick Reply / Share to TG Story -->
+      <div class="p-3 bg-black/80 flex items-center gap-2">
+        <input type="text" id="story-reply-input" placeholder="Send a quick reply..." class="flex-1 px-4 py-2 rounded-full bg-white/15 text-white placeholder-white/60 text-sm focus:outline-none" />
+        <button onclick="sendStoryReply()" class="p-2.5 rounded-full bg-sky-500 text-white">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: TELEGRAM STARS TIPPING ==================== -->
+    <div id="modal-stars-tip" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto text-3xl">
+          ⭐
+        </div>
+        <div>
+          <h3 class="font-bold text-lg">Send Telegram Stars</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Support <span id="tip-recipient-name" class="font-semibold text-slate-800 dark:text-slate-200">@creator</span> directly with Telegram Stars!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-1">
+          <button onclick="sendStarsTip(10)" class="p-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/15 transition flex flex-col items-center gap-1 active:scale-95">
+            <span class="text-xl">⭐</span>
+            <span class="font-bold text-sm">10 Stars</span>
+            <span class="text-[10px] text-slate-500">Nice Post!</span>
+          </button>
+          <button onclick="sendStarsTip(50)" class="p-3 rounded-2xl border-2 border-amber-500 bg-amber-500/10 hover:bg-amber-500/20 transition flex flex-col items-center gap-1 active:scale-95">
+            <span class="text-xl">🌟</span>
+            <span class="font-bold text-sm">50 Stars</span>
+            <span class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">Super Fan</span>
+          </button>
+          <button onclick="sendStarsTip(100)" class="p-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/15 transition flex flex-col items-center gap-1 active:scale-95">
+            <span class="text-xl">💫</span>
+            <span class="font-bold text-sm">100 Stars</span>
+            <span class="text-[10px] text-slate-500">Top Supporter</span>
+          </button>
+        </div>
+
+        <button onclick="closeModal('modal-stars-tip')" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 5: EDIT PROFILE ==================== -->
+    <div id="modal-edit-profile" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+          <button onclick="closeModal('modal-edit-profile')" class="text-xs font-semibold text-slate-500">Cancel</button>
+          <h3 class="font-bold text-sm">Edit Profile</h3>
+          <button onclick="saveProfileEdits()" class="text-xs font-bold text-sky-500">Save</button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Display Name</label>
+            <input type="text" id="edit-name-input" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Telegram Username</label>
+            <input type="text" id="edit-username-input" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Bio</label>
+            <textarea id="edit-bio-input" rows="3" class="w-full p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 6: SINGLE POST DETAIL (EXPLORE/PROFILE) ==================== -->
+    <div id="modal-post-detail" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-3">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto relative">
+        <button onclick="closeModal('modal-post-detail')" class="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/60 text-white hover:bg-black">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <div id="post-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 7: PUBLISH & DEPLOYMENT SETUP ==================== -->
+    <div id="modal-publish-setup" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up max-h-[88vh] overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-[#352786] text-[#FF7F50] flex items-center justify-center">
+              <i data-lucide="rocket" class="w-4 h-4"></i>
+            </span>
+            <h3 class="font-bold text-sm">Publish Eleuthería to Telegram</h3>
+          </div>
+          <button onclick="closeModal('modal-publish-setup')" class="p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Step 1 & 2: Download or Copy Clean index.html -->
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">1. Save & Host <code class="text-sky-500">index.html</code></span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">HTTPS Required</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Download or copy this single-file app and deploy it to Cloudflare Pages, Vercel, Netlify, or GitHub Pages.
+          </p>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" onclick="downloadIndexHtml()" class="py-2 px-3 rounded-xl bg-[#352786] hover:opacity-95 text-[#FBF6EA] text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-[#FF7F50]"></i>
+              Download index.html
+            </button>
+            <button type="button" onclick="copyIndexHtml()" class="py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-500"></i>
+              Copy HTML
+            </button>
+          </div>
+        </div>
+
+        <!-- Static Hosting Configs (vercel.json & netlify.toml) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">2. Static Hosting Configs</span>
+            <div class="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-[11px] font-semibold">
+              <button type="button" id="cfg-tab-vercel" onclick="switchDeployConfigTab('vercel')" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition">
+                vercel.json
+              </button>
+              <button type="button" id="cfg-tab-netlify" onclick="switchDeployConfigTab('netlify')" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition">
+                netlify.toml
+              </button>
+            </div>
+          </div>
+
+          <div class="relative rounded-xl bg-slate-950 text-slate-100 p-3 border border-slate-800">
+            <button type="button" onclick="copyActiveDeployConfig()" class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span id="copy-config-label">Copy</span>
+            </button>
+            <pre id="deploy-config-code" class="text-[11px] font-mono leading-relaxed overflow-x-auto pr-12"></pre>
+          </div>
+        </div>
+
+        <!-- Quick @BotFather Checklist -->
+        <div class="p-3.5 rounded-2xl bg-sky-500/5 border border-sky-500/20 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-600 dark:text-sky-400">3. Connect in @BotFather</span>
+            <button type="button" onclick="copyBotFatherChecklist()" class="text-[11px] font-bold text-sky-500 hover:underline flex items-center gap-1">
+              <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Copy Steps
+            </button>
+          </div>
+          <ol class="list-decimal list-inside text-[11px] text-slate-600 dark:text-slate-300 space-y-1 leading-relaxed">
+            <li>Open <span class="font-semibold">@BotFather</span> → send <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">/newbot</code> &amp; save token.</li>
+            <li>Send <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">/newapp</code> → paste your <code class="text-sky-500">https://</code> URL.</li>
+            <li>Send <code class="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800">/setmenubutton</code> → launch <strong>Eleuthería</strong> inside chat.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+      <div id="toast-message" class="px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-lg flex items-center gap-2">
+        Notification
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // 1. Initialize Telegram Web App SDK
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      // Enable closing confirmation if user is creating a post
+      tg.enableClosingConfirmation?.();
+    }
+
+    // Helper for Telegram Haptic Feedback
+    function haptic(style = 'light') {
+      try {
+        if (tg?.HapticFeedback) {
+          if (['light', 'medium', 'heavy', 'rigid', 'soft'].includes(style)) {
+            tg.HapticFeedback.impactOccurred(style);
+          } else {
+            tg.HapticFeedback.notificationOccurred(style);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. Default Seed Data & State Management
+    const STORAGE_KEY = 'eleutheria_tma_state_v2';
+
+    const ANON_ALIASES = [
+      'Ghost #4821',
+      'Shadow Owl',
+      'Silent Star',
+      'Masked Nomad',
+      'Phantom Fox',
+      'Midnight Echo',
+      'Anonymous Member',
+      'Velvet Cipher'
+    ];
+
+    const TEXT_CARD_THEMES = {
+      eleutheria: 'bg-gradient-to-br from-[#352786] via-indigo-900 to-[#FF7F50] text-[#FBF6EA]',
+      midnight: 'bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-900 text-slate-100',
+      sunset: 'bg-gradient-to-br from-rose-600 via-orange-500 to-amber-500 text-white',
+      ocean: 'bg-gradient-to-br from-cyan-600 via-sky-700 to-indigo-900 text-white'
+    };
+
+    // Crisp Masked SVG Avatar Data URI for Anonymous Posts & Comments
+    const ANON_AVATAR_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23352786'/%3E%3Cstop offset='100%25' stop-color='%23FF7F50'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3Cpath d='M22 44 C32 34, 68 34, 78 44 C76 62, 62 68, 50 58 C38 68, 24 62, 22 44 Z' fill='%23FBF6EA'/%3E%3Ccircle cx='37' cy='48' r='4.5' fill='%23352786'/%3E%3Ccircle cx='63' cy='48' r='4.5' fill='%23352786'/%3E%3C/svg%3E";
+
+    const PRESET_IMAGES = [
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80'
+    ];
+
+    const defaultState = {
+      theme: tg?.colorScheme || 'dark',
+      starsBalance: 250,
+      anonMode: false,
+      anonAlias: 'Ghost #4821',
+      currentUser: {
+        id: tg?.initDataUnsafe?.user?.id || 999001,
+        name: tg?.initDataUnsafe?.user
+          ? `${tg.initDataUnsafe.user.first_name} ${tg.initDataUnsafe.user.last_name || ''}`.trim()
+          : 'Alex Builder',
+        username: tg?.initDataUnsafe?.user?.username
+          ? `@${tg.initDataUnsafe.user.username}`
+          : '@alex_builder',
+        avatar: tg?.initDataUnsafe?.user?.photo_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
+        bio: 'Building Social & Web3 Mini Apps on Telegram 🚀 | Photography & Coffee ☕',
+        followers: 1420
+      },
+      following: ['ton_whale', 'elena_travels'],
+      savedPosts: ['post_2'],
+      stories: [
+        {
+          id: 'story_1',
+          username: 'elena_travels',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+          image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
+          caption: 'Morning temple walk in Kyoto 🌸✨',
+          time: '2h ago',
+          viewed: false
+        },
+        {
+          id: 'story_2',
+          username: 'ton_whale',
+          avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=80',
+          image: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=800&q=80',
+          caption: 'Telegram Mini Apps ecosystem is exploding right now! 💎🚀',
+          time: '4h ago',
+          viewed: false
+        },
+        {
+          id: 'story_3',
+          username: 'pixel_aria',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+          image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+          caption: 'New 3D abstract render fresh out of Blender 🎨',
+          time: '6h ago',
+          viewed: false
+        }
+      ],
+      posts: [
+        {
+          id: 'post_anon_1',
+          isAnonymous: true,
+          ownerId: 888111,
+          authorName: 'Shadow Owl',
+          authorUsername: 'anonymous',
+          authorAvatar: ANON_AVATAR_SVG,
+          verified: false,
+          location: 'Hidden Location',
+          category: 'Confessions',
+          isTextPost: true,
+          textCardTheme: 'eleutheria',
+          image: '',
+          caption: 'Unpopular opinion: Anonymous spaces bring out the most honest, creative conversations on the internet. Glad Eleuthería lets us speak freely! 🎭✨ #confessions #freedom #eleutheria',
+          likes: 419,
+          likedByMe: false,
+          starsReceived: 95,
+          timestamp: '45 mins ago',
+          comments: [
+            { user: 'Masked Nomad', isAnonymous: true, text: '100% agree! No judgment, just pure ideas 🙌', time: '30m' },
+            { user: 'elena_travels', isAnonymous: false, text: 'Love this feature already!', time: '12m' }
+          ]
+        },
+        {
+          id: 'post_1',
+          isAnonymous: false,
+          ownerId: 1001,
+          authorName: 'Elena Rostova',
+          authorUsername: 'elena_travels',
+          authorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+          verified: true,
+          location: 'Kyoto, Japan',
+          category: 'Travel',
+          image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+          caption: 'Golden hour at Fushimi Inari. Nothing beats exploring quiet streets with a camera in hand! 📸✨ #travel #kyoto #photography',
+          likes: 342,
+          likedByMe: false,
+          starsReceived: 120,
+          timestamp: '2 hours ago',
+          comments: [
+            { user: 'ton_whale', isAnonymous: false, text: 'Incredible lighting! 🔥', time: '1h' },
+            { user: 'pixel_aria', isAnonymous: false, text: 'Adding Kyoto to my bucket list 😍', time: '45m' }
+          ]
+        },
+        {
+          id: 'post_2',
+          isAnonymous: false,
+          ownerId: 1002,
+          authorName: 'Marcus Vance',
+          authorUsername: 'ton_whale',
+          authorAvatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=80',
+          verified: true,
+          location: 'Dubai, UAE',
+          category: 'Crypto & Tech',
+          image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80',
+          caption: 'Building social apps directly inside Telegram is a game changer. Instant login, viral sharing, and Telegram Stars payments out of the box! 💎⚡ #telegram #web3 #builders',
+          likes: 518,
+          likedByMe: true,
+          starsReceived: 450,
+          timestamp: '5 hours ago',
+          comments: [
+            { user: 'alex_builder', isAnonymous: false, text: '100% agreed! Zero friction for users.', time: '3h' }
+          ]
+        },
+        {
+          id: 'post_3',
+          isAnonymous: false,
+          ownerId: 1003,
+          authorName: 'Aria Chen',
+          authorUsername: 'pixel_aria',
+          authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+          verified: false,
+          location: 'Seoul, South Korea',
+          category: 'Art',
+          image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=80',
+          caption: 'Experimenting with iridescent glass shaders and fluid dynamics. What vibe does this give you? 🎨🔮 #digitalart #3d #design',
+          likes: 289,
+          likedByMe: false,
+          starsReceived: 80,
+          timestamp: '1 day ago',
+          comments: []
+        },
+        {
+          id: 'post_4',
+          isAnonymous: false,
+          ownerId: 1004,
+          authorName: 'Liam O’Connor',
+          authorUsername: 'liam_peaks',
+          authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+          verified: true,
+          location: 'Yosemite Valley',
+          category: 'Photography',
+          image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+          caption: 'Reflections in the valley just before sunset. Nature never misses. 🌲🏔️ #nature #photography #yosemite',
+          likes: 612,
+          likedByMe: false,
+          starsReceived: 210,
+          timestamp: '2 days ago',
+          comments: []
+        }
+      ],
+      activities: [
+        { id: 'act_1', type: 'star', user: 'ton_whale', avatar: 'https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=80', text: 'sent you 50 Telegram Stars ⭐', time: '15m ago', unread: true },
+        { id: 'act_2', type: 'follow', user: 'elena_travels', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80', text: 'started following you', time: '1h ago', unread: true },
+        { id: 'act_3', type: 'like', user: 'pixel_aria', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80', text: 'liked your recent photo ❤️', time: '3h ago', unread: false }
+      ]
+    };
+
+    // Load state from localStorage or use default
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+    let activeFeedFilter = 'all';
+    let activeExploreCategory = 'All';
+    let activeProfileTab = 'posts';
+    let currentCommentPostId = null;
+    let currentTipPostId = null;
+    let currentStoryIndex = 0;
+    let storyTimer = null;
+    let postAnonState = false;
+    let commentAnonState = false;
+    let postMediaMode = 'photo';
+    let selectedTextCardTheme = 'eleutheria';
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Anonymous Mode & Alias Helpers
+    function updateHeaderAnonUI() {
+      const btn = document.getElementById('header-anon-btn');
+      const label = document.getElementById('header-anon-label');
+      if (!btn || !label) return;
+      if (state.anonMode) {
+        btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#352786] border border-[#FF7F50]/60 text-[#FBF6EA] text-xs font-semibold active:scale-95 transition';
+        label.textContent = 'Anon ON';
+      } else {
+        btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold active:scale-95 transition';
+        label.textContent = 'Public';
+      }
+    }
+
+    function toggleGlobalAnonMode() {
+      haptic('medium');
+      state.anonMode = !state.anonMode;
+      postAnonState = state.anonMode;
+      commentAnonState = state.anonMode;
+      saveState();
+      updateHeaderAnonUI();
+      showToast(state.anonMode ? `🎭 Anonymous Mode ON (${state.anonAlias})` : '👤 Switched to Public Profile');
+    }
+
+    function shuffleAnonAlias() {
+      haptic('light');
+      const currentIdx = ANON_ALIASES.indexOf(state.anonAlias);
+      let nextAlias = ANON_ALIASES[(currentIdx + 1) % ANON_ALIASES.length];
+      if (nextAlias === 'Ghost #4821') {
+        nextAlias = `Ghost #${Math.floor(1000 + Math.random() * 9000)}`;
+      }
+      state.anonAlias = nextAlias;
+      saveState();
+      syncPostAnonUI();
+      syncCommentAnonUI();
+    }
+
+    // 2B. Pre-Signup 50 Telegram Stars (~$1.00 USD) Paywall Gate
+    function initPaywallGate() {
+      const gate = document.getElementById('paywall-gate');
+      if (state.hasPaidEntryFee) {
+        gate.classList.add('hidden');
+        document.getElementById('profile-member-badge')?.classList.remove('hidden');
+        return;
+      }
+
+      // Pre-fill inputs with Telegram user profile data if available
+      document.getElementById('signup-name-input').value = state.currentUser.name;
+      document.getElementById('signup-username-input').value = state.currentUser.username;
+      gate.classList.remove('hidden');
+    }
+
+    async function initiateSignupPayment() {
+      haptic('medium');
+      const btn = document.getElementById('pay-unlock-btn');
+      const customName = document.getElementById('signup-name-input').value.trim();
+      let customUsername = document.getElementById('signup-username-input').value.trim();
+
+      if (customName) state.currentUser.name = customName;
+      if (customUsername) {
+        state.currentUser.username = customUsername.startsWith('@') ? customUsername : `@${customUsername}`;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>Processing 50 Stars...</span>';
+
+      // If connected to a real backend invoice endpoint & Telegram SDK openInvoice
+      if (INVOICE_API_URL && tg?.openInvoice) {
+        try {
+          const res = await fetch(INVOICE_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId: state.currentUser.id, stars: 50 })
+          });
+          const { invoiceUrl } = await res.json();
+          tg.openInvoice(invoiceUrl, (status) => {
+            if (status === 'paid') {
+              completeSignupUnlock();
+            } else {
+              btn.disabled = false;
+              btn.innerHTML = '<span>⭐</span><span>Pay 50 Stars (~$1.00) & Join</span>';
+              showToast('Payment cancelled or pending.');
+            }
+          });
+          return;
+        } catch (err) {
+          console.error('Invoice error:', err);
+        }
+      }
+
+      // Interactive simulated Stars checkout fallback for immediate browser/preview testing
+      setTimeout(() => {
+        completeSignupUnlock();
+      }, 850);
+    }
+
+    function completeSignupUnlock() {
+      haptic('success');
+      state.hasPaidEntryFee = true;
+      saveState();
+      document.getElementById('paywall-gate').classList.add('hidden');
+      document.getElementById('profile-member-badge')?.classList.remove('hidden');
+      renderFeed();
+      renderProfile();
+      showToast('Welcome to Eleuthería! Founding Member unlocked ⭐');
+    }
+
+    // 3. Theme Management (Syncs with Telegram or User Toggle)
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.setAttribute('data-lucide', 'sun');
+        tg?.setHeaderColor?.('#0f172a');
+        tg?.setBackgroundColor?.('#0f172a');
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.setAttribute('data-lucide', 'moon');
+        tg?.setHeaderColor?.('#ffffff');
+        tg?.setBackgroundColor?.('#ffffff');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      haptic('light');
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    // 4. Toast Notification Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window.toastTimeout);
+      window.toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2500);
+    }
+
+    // 5. Navigation & Tab Switching
+    function switchTab(tabName) {
+      haptic('light');
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-sky-500');
+        } else {
+          btn.classList.add('text-slate-400');
+          btn.classList.remove('text-sky-500');
+        }
+      });
+
+      if (tabName === 'home') renderFeed();
+      if (tabName === 'explore') renderExplore();
+      if (tabName === 'activity') renderActivity();
+      if (tabName === 'profile') renderProfile();
+    }
+
+    // 6. Stories Rendering & Fullscreen Viewer
+    function renderStories() {
+      const container = document.getElementById('stories-container');
+      const userAvatar = state.currentUser.avatar;
+
+      let html = `
+        <div onclick="openCreatePostModal()" class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group">
+          <div class="relative w-16 h-16 rounded-full p-0.5 bg-slate-200 dark:bg-slate-800">
+            <img src="${userAvatar}" alt="Your Story" class="w-full h-full rounded-full object-cover" />
+            <div class="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-sky-500 text-white border-2 border-white dark:border-slate-900 flex items-center justify-center">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+            </div>
+          </div>
+          <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">Your Story</span>
+        </div>
+      `;
+
+      state.stories.forEach((story, idx) => {
+        const ringClass = story.viewed ? 'bg-slate-300 dark:bg-slate-700' : 'story-ring';
+        html += `
+          <div onclick="openStoryViewer(${idx})" class="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer active:scale-95 transition">
+            <div class="w-16 h-16 rounded-full p-[2.5px] ${ringClass}">
+              <div class="w-full h-full rounded-full p-0.5 bg-white dark:bg-slate-900">
+                <img src="${story.avatar}" alt="${story.username}" class="w-full h-full rounded-full object-cover" />
+              </div>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 dark:text-slate-300 max-w-[68px] truncate">${story.username}</span>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function openStoryViewer(index) {
+      haptic('light');
+      currentStoryIndex = index;
+      const modal = document.getElementById('modal-story-viewer');
+      modal.classList.remove('hidden');
+      loadStorySlide(index);
+    }
+
+    function loadStorySlide(index) {
+      if (index >= state.stories.length) {
+        closeStoryViewer();
+        return;
+      }
+      const story = state.stories[index];
+      story.viewed = true;
+      saveState();
+      renderStories();
+
+      document.getElementById('story-viewer-avatar').src = story.avatar;
+      document.getElementById('story-viewer-username').textContent = `@${story.username}`;
+      document.getElementById('story-viewer-time').textContent = story.time;
+      document.getElementById('story-viewer-image').src = story.image;
+      document.getElementById('story-viewer-caption').textContent = story.caption;
+
+      const bar = document.getElementById('story-progress-bar');
+      bar.style.width = '0%';
+      clearInterval(storyTimer);
+      let progress = 0;
+      storyTimer = setInterval(() => {
+        progress += 2;
+        bar.style.width = `${progress}%`;
+        if (progress >= 100) {
+          nextStory();
+        }
+      }, 80);
+    }
+
+    function nextStory() {
+      haptic('light');
+      loadStorySlide(currentStoryIndex + 1);
+    }
+
+    function closeStoryViewer() {
+      clearInterval(storyTimer);
+      document.getElementById('modal-story-viewer').classList.add('hidden');
+    }
+
+    function sendStoryReply() {
+      const input = document.getElementById('story-reply-input');
+      if (!input.value.trim()) return;
+      haptic('success');
+      showToast(`Sent reply to @${state.stories[currentStoryIndex].username}`);
+      input.value = '';
+    }
+
+    // 7. Main Social Feed Rendering & Interactions
+    function setFeedFilter(filter) {
+      haptic('light');
+      activeFeedFilter = filter;
+      const allBtn = document.getElementById('filter-all');
+      const folBtn = document.getElementById('filter-following');
+
+      if (filter === 'all') {
+        allBtn.className = 'flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-500 transition';
+        folBtn.className = 'flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 transition';
+      } else {
+        folBtn.className = 'flex-1 py-2.5 text-center border-b-2 border-sky-500 text-sky-500 transition';
+        allBtn.className = 'flex-1 py-2.5 text-center border-b-2 border-transparent text-slate-500 dark:text-slate-400 transition';
+      }
+      renderFeed();
+    }
+
+    function formatCaption(caption) {
+      return caption.replace(/(#[a-zA-Z0-9_]+)/g, '<span class="text-sky-500 font-medium">$1</span>');
+    }
+
+    function buildPostCardHTML(post) {
+      const isAnon = Boolean(post.isAnonymous);
+      const isMe = !isAnon && post.authorUsername === state.currentUser.username.replace('@', '');
+      const isOwnAnon = isAnon && post.ownerId === state.currentUser.id;
+      const isFollowing = !isAnon && state.following.includes(post.authorUsername);
+      const isSaved = state.savedPosts.includes(post.id);
+      const cardThemeClass = TEXT_CARD_THEMES[post.textCardTheme] || TEXT_CARD_THEMES.eleutheria;
+
+      const mediaBlockHTML = post.isTextPost ? `
+        <div class="relative w-full aspect-[4/3] ${cardThemeClass} p-7 flex flex-col items-center justify-center text-center overflow-hidden cursor-pointer select-none" ondblclick="handleDoubleTapLike('${post.id}', this)">
+          <span class="px-2.5 py-0.5 rounded-full bg-black/20 backdrop-blur-xs text-[10px] font-bold uppercase tracking-widest mb-3">
+            🎭 Anonymous Whisper
+          </span>
+          <p class="font-bold text-lg sm:text-xl leading-snug max-w-sm drop-shadow-xs">
+            ${post.caption}
+          </p>
+          <!-- Floating Double-tap Heart Container -->
+          <div class="heart-overlay pointer-events-none absolute top-1/2 left-1/2 opacity-0">
+            <i data-lucide="heart" class="w-20 h-20 text-white fill-rose-500 drop-shadow-xl"></i>
+          </div>
+        </div>
+      ` : `
+        <div class="relative w-full aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer" ondblclick="handleDoubleTapLike('${post.id}', this)">
+          <img src="${post.image}" alt="Post content" loading="lazy" class="w-full h-full object-cover" />
+          <!-- Floating Double-tap Heart Container -->
+          <div class="heart-overlay pointer-events-none absolute top-1/2 left-1/2 opacity-0">
+            <i data-lucide="heart" class="w-20 h-20 text-white fill-rose-500 drop-shadow-xl"></i>
+          </div>
+        </div>
+      `;
+
+      return `
+        <article class="py-3.5 bg-white dark:bg-slate-900">
+          <!-- Post Header -->
+          <div class="px-4 pb-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <img src="${isAnon ? ANON_AVATAR_SVG : post.authorAvatar}" alt="${post.authorName}" class="w-9 h-9 rounded-full object-cover ring-1 ${isAnon ? 'ring-[#FF7F50]' : 'ring-slate-200 dark:ring-slate-700'}" />
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sm leading-tight">${post.authorName}</span>
+                  ${isAnon ? '<span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded bg-[#352786] text-[#FF7F50]">Anonymous</span>' : ''}
+                  ${!isAnon && post.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-sky-500 fill-sky-500/15"></i>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  ${isAnon ? 'Identity Masked' : `@${post.authorUsername}`} ${post.location ? `• ${post.location}` : ''}
+                </div>
+              </div>
+            </div>
+
+            ${isAnon ? `
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                ${isOwnAnon ? 'Your Anon Post' : '🎭 Incognito'}
+              </span>
+            ` : (!isMe ? `
+              <button onclick="toggleFollow('${post.authorUsername}')" class="px-3 py-1 rounded-full text-xs font-semibold transition active:scale-95 ${
+                isFollowing 
+                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' 
+                  : 'bg-sky-500/10 text-sky-500 hover:bg-sky-500/20'
+              }">
+                ${isFollowing ? 'Following' : 'Follow'}
+              </button>
+            ` : '<span class="text-[11px] text-slate-400 font-medium">You</span>')}
+          </div>
+
+          <!-- Post Media (Double-tap to Like) -->
+          ${mediaBlockHTML}
+
+          <!-- Action Bar -->
+          <div class="px-4 pt-3 pb-1.5 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <!-- Like Button -->
+              <button onclick="toggleLike('${post.id}')" class="flex items-center gap-1.5 group active:scale-90 transition">
+                <i data-lucide="heart" class="w-6 h-6 transition ${post.likedByMe ? 'text-rose-500 fill-rose-500' : 'text-slate-700 dark:text-slate-200 group-hover:text-rose-500'}"></i>
+                <span class="text-xs font-semibold">${post.likes}</span>
+              </button>
+
+              <!-- Comment Button -->
+              <button onclick="openComments('${post.id}')" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-sky-500 active:scale-90 transition">
+                <i data-lucide="message-circle" class="w-6 h-6"></i>
+                <span class="text-xs font-semibold">${post.comments.length}</span>
+              </button>
+
+              <!-- Share to Telegram Button -->
+              <button onclick="sharePostToTelegram('${post.id}')" class="flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:text-sky-500 active:scale-90 transition" title="Share via Telegram">
+                <i data-lucide="send" class="w-5 h-5 -rotate-12"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <!-- Send Telegram Stars Tip -->
+              <button onclick="openStarsTipModal('${post.id}')" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold active:scale-95 transition">
+                <span>⭐</span>
+                <span>${post.starsReceived || 0}</span>
+              </button>
+
+              <!-- Bookmark / Save -->
+              <button onclick="toggleSave('${post.id}')" class="active:scale-90 transition">
+                <i data-lucide="bookmark" class="w-5 h-5 ${isSaved ? 'text-sky-500 fill-sky-500' : 'text-slate-700 dark:text-slate-200'}"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Caption & Comments Preview -->
+          <div class="px-4 space-y-1">
+            ${!post.isTextPost ? `
+              <p class="text-sm leading-relaxed">
+                <span class="font-bold mr-1">${isAnon ? post.authorName : post.authorUsername}</span>
+                ${formatCaption(post.caption)}
+              </p>
+            ` : ''}
+            ${post.comments.length > 0 ? `
+              <button onclick="openComments('${post.id}')" class="text-xs text-slate-500 dark:text-slate-400 hover:underline block pt-0.5">
+                View all ${post.comments.length} comment${post.comments.length > 1 ? 's' : ''}
+              </button>
+            ` : ''}
+            <p class="text-[10px] uppercase tracking-wider text-slate-400 pt-0.5">${post.timestamp}</p>
+          </div>
+        </article>
+      `;
+    }
+    // 10. Comments System (Supports Public & Anonymous Commenting)
+    function toggleCommentAnon() {
+      haptic('light');
+      commentAnonState = !commentAnonState;
+      syncCommentAnonUI();
+    }
+
+    function syncCommentAnonUI() {
+      const sw = document.getElementById('comment-anon-switch');
+      const knob = document.getElementById('comment-anon-knob');
+      const pill = document.getElementById('comment-anon-alias-pill');
+      const shuffleBtn = document.getElementById('comment-shuffle-btn');
+      const avatar = document.getElementById('comment-user-avatar');
+      const input = document.getElementById('comment-input');
+
+      if (!sw) return;
+      if (commentAnonState) {
+        sw.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+        sw.classList.add('bg-[#352786]');
+        knob.classList.add('translate-x-5');
+        pill.textContent = state.anonAlias;
+        pill.classList.remove('hidden');
+        shuffleBtn.classList.remove('hidden');
+        avatar.src = ANON_AVATAR_SVG;
+        input.placeholder = `Comment anonymously as ${state.anonAlias}...`;
+      } else {
+        sw.classList.add('bg-slate-300', 'dark:bg-slate-700');
+        sw.classList.remove('bg-[#352786]');
+        knob.classList.remove('translate-x-5');
+        pill.classList.add('hidden');
+        shuffleBtn.classList.add('hidden');
+        avatar.src = state.currentUser.avatar;
+        input.placeholder = `Comment as ${state.currentUser.username}...`;
+      }
+    }
+
+    function openComments(postId) {
+      haptic('light');
+      currentCommentPostId = postId;
+      commentAnonState = state.anonMode;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      syncCommentAnonUI();
+      const list = document.getElementById('comments-list');
+
+      if (post.comments.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No comments yet. Start the conversation! 💬</div>`;
+      } else {
+        list.innerHTML = post.comments.map(c => {
+          const isAnonComment = Boolean(c.isAnonymous);
+          return `
+            <div class="flex items-start gap-2.5">
+              ${isAnonComment ? `
+                <img src="${ANON_AVATAR_SVG}" class="w-7 h-7 rounded-full object-cover shrink-0 ring-1 ring-[#FF7F50]" />
+              ` : `
+                <div class="w-7 h-7 rounded-full bg-sky-500/15 text-sky-500 flex items-center justify-center font-bold text-xs shrink-0 uppercase">
+                  ${c.user.charAt(0)}
+                </div>
+              `}
+              <div class="flex-1 bg-slate-100 dark:bg-slate-800 rounded-2xl px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-xs">${isAnonComment ? c.user : `@${c.user}`}</span>
+                    ${isAnonComment ? '<span class="px-1.5 py-0.2 text-[9px] font-extrabold uppercase rounded bg-[#352786] text-[#FF7F50]">Anon</span>' : ''}
+                  </div>
+                  <span class="text-[10px] text-slate-400">${c.time}</span>
+                </div>
+                <p class="text-xs text-slate-700 dark:text-slate-200 mt-0.5">${c.text}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('modal-comments').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function submitComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim();
+      if (!text || !currentCommentPostId) return;
+
+      const post = state.posts.find(p => p.id === currentCommentPostId);
+      if (post) {
+        haptic('success');
+        post.comments.push({
+          user: commentAnonState ? state.anonAlias : state.currentUser.username.replace('@', ''),
+          isAnonymous: commentAnonState,
+          text,
+          time: 'Just now'
+        });
+        saveState();
+        input.value = '';
+        openComments(currentCommentPostId);
+        renderFeed();
+      }
+    }
+
+    // 11. Create New Post Flow (FileReader + Canvas Compression + Anonymous & Text Card Modes)
+    function togglePostAnon() {
+      haptic('light');
+      postAnonState = !postAnonState;
+      syncPostAnonUI();
+    }
+
+    function syncPostAnonUI() {
+      const sw = document.getElementById('post-anon-switch');
+      const knob = document.getElementById('post-anon-knob');
+      const avatar = document.getElementById('post-composer-avatar');
+      const identity = document.getElementById('post-composer-identity');
+      const badge = document.getElementById('post-composer-anon-badge');
+      const hint = document.getElementById('post-composer-hint');
+      const aliasBar = document.getElementById('post-anon-alias-bar');
+      const aliasText = document.getElementById('post-anon-alias-text');
+
+      if (!sw) return;
+      if (postAnonState) {
+        sw.classList.remove('bg-slate-300', 'dark:bg-slate-700');
+        sw.classList.add('bg-[#352786]');
+        knob.classList.add('translate-x-5');
+        avatar.src = ANON_AVATAR_SVG;
+        identity.textContent = state.anonAlias;
+        badge.classList.remove('hidden');
+        hint.textContent = 'Telegram handle & profile photo hidden';
+        aliasBar.classList.remove('hidden');
+        aliasText.textContent = state.anonAlias;
+      } else {
+        sw.classList.add('bg-slate-300', 'dark:bg-slate-700');
+        sw.classList.remove('bg-[#352786]');
+        knob.classList.remove('translate-x-5');
+        avatar.src = state.currentUser.avatar;
+        identity.textContent = state.currentUser.name;
+        badge.classList.add('hidden');
+        hint.textContent = `Posting publicly as ${state.currentUser.username}`;
+        aliasBar.classList.add('hidden');
+      }
+    }
+
+    function setPostMediaMode(mode) {
+      haptic('light');
+      postMediaMode = mode;
+      const photoBtn = document.getElementById('post-mode-photo');
+      const textBtn = document.getElementById('post-mode-text');
+      const photoWrap = document.getElementById('post-photo-wrapper');
+      const textWrap = document.getElementById('post-textcard-wrapper');
+
+      if (mode === 'photo') {
+        photoBtn.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-xs text-slate-900 dark:text-white transition';
+        textBtn.className = 'flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+        photoWrap.classList.remove('hidden');
+        textWrap.classList.add('hidden');
+      } else {
+        textBtn.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-xs text-slate-900 dark:text-white transition';
+        photoBtn.className = 'flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition';
+        textWrap.classList.remove('hidden');
+        photoWrap.classList.add('hidden');
+        updateTextCardPreview();
+      }
+    }
+
+    function setTextCardTheme(themeKey) {
+      haptic('light');
+      selectedTextCardTheme = themeKey;
+      const preview = document.getElementById('textcard-live-preview');
+      preview.className = `w-full aspect-[4/3] rounded-2xl p-6 flex flex-col items-center justify-center text-center ${TEXT_CARD_THEMES[themeKey]} shadow-inner relative overflow-hidden`;
+    }
+
+    function updateTextCardPreview() {
+      const val = document.getElementById('new-post-caption')?.value.trim();
+      const previewCopy = document.getElementById('textcard-preview-copy');
+      if (previewCopy) {
+        previewCopy.textContent = val || 'Write your thought or confession below...';
+      }
+    }
+
+    function openCreatePostModal() {
+      haptic('light');
+      postAnonState = state.anonMode;
+      syncPostAnonUI();
+      setPostMediaMode('photo');
+
+      const presetContainer = document.getElementById('preset-photos-list');
+      presetContainer.innerHTML = PRESET_IMAGES.map(url => `
+        <img 
+          src="${url}" 
+          onclick="selectPresetPhoto('${url}')" 
+          class="w-14 h-14 rounded-xl object-cover cursor-pointer border-2 border-transparent hover:border-sky-500 shrink-0 transition"
+        />
+      `).join('');
+      document.getElementById('modal-create-post').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // Double-Tap Heart Animation
+    function handleDoubleTapLike(postId, wrapperEl) {
+      haptic('medium');
+      const post = state.posts.find(p => p.id === postId);
+      if (post && !post.likedByMe) {
+        post.likedByMe = true;
+        post.likes += 1;
+        saveState();
+        renderFeed();
+      }
+      // Trigger visual pop heart
+      const overlay = wrapperEl.querySelector('.heart-overlay');
+      if (overlay) {
+        overlay.classList.remove('animate-pop-heart');
+        void overlay.offsetWidth; // trigger reflow
+        overlay.classList.add('animate-pop-heart');
+      }
+    }
+
+    function toggleLike(postId) {
+      haptic('light');
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      post.likedByMe = !post.likedByMe;
+      post.likes += post.likedByMe ? 1 : -1;
+      saveState();
+      renderFeed();
+      if (!document.getElementById('modal-post-detail').classList.contains('hidden')) {
+        openPostDetail(postId);
+      }
+    }
+
+    function toggleFollow(username) {
+      haptic('light');
+      const idx = state.following.indexOf(username);
+      if (idx > -1) {
+        state.following.splice(idx, 1);
+        showToast(`Unfollowed @${username}`);
+      } else {
+        state.following.push(username);
+        showToast(`Following @${username}`);
+      }
+      saveState();
+      renderFeed();
+      renderProfile();
+    }
+
+    function toggleSave(postId) {
+      haptic('light');
+      const idx = state.savedPosts.indexOf(postId);
+      if (idx > -1) {
+        state.savedPosts.splice(idx, 1);
+        showToast('Removed from Saved');
+      } else {
+        state.savedPosts.push(postId);
+        showToast('Saved to Profile');
+      }
+      saveState();
+      renderFeed();
+      renderProfile();
+    }
+
+    // 8. Telegram Native Sharing Functions
+    function sharePostToTelegram(postId) {
+      haptic('light');
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      const shareText = encodeURIComponent(`Check out this post by @${post.authorUsername} on Eleuthería: "${post.caption}"`);
+      const shareUrl = encodeURIComponent(window.location.href);
+      const tgShareLink = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(tgShareLink);
+      } else {
+        window.open(tgShareLink, '_blank');
+      }
+    }
+
+    function shareAppToTelegram() {
+      haptic('light');
+      const shareText = encodeURIComponent('Join me on Eleuthería — the new social network inside Telegram! 🚀📸');
+      const shareUrl = encodeURIComponent(window.location.href);
+      const tgShareLink = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(tgShareLink);
+      } else {
+        window.open(tgShareLink, '_blank');
+      }
+    }
+
+    function shareProfileToTelegram() {
+      haptic('light');
+      const shareText = encodeURIComponent(`Follow ${state.currentUser.name} (${state.currentUser.username}) on Eleuthería! ✨`);
+      const shareUrl = encodeURIComponent(window.location.href);
+      const tgShareLink = `https://t.me/share/url?url=${shareUrl}&text=${shareText}`;
+
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(tgShareLink);
+      } else {
+        window.open(tgShareLink, '_blank');
+      }
+    }
+
+    // 9. Telegram Stars Tipping System
+    function openStarsTipModal(postId) {
+      haptic('light');
+      currentTipPostId = postId;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      document.getElementById('tip-recipient-name').textContent = `@${post.authorUsername}`;
+      document.getElementById('modal-stars-tip').classList.remove('hidden');
+    }
+
+    function sendStarsTip(amount) {
+      if (state.starsBalance < amount) {
+        haptic('error');
+        showToast('Not enough Telegram Stars!');
+        return;
+      }
+      const post = state.posts.find(p => p.id === currentTipPostId);
+      if (!post) return;
+
+      haptic('success');
+      state.starsBalance -= amount;
+      post.starsReceived = (post.starsReceived || 0) + amount;
+      updateStarsHeader();
+      saveState();
+      closeModal('modal-stars-tip');
+      renderFeed();
+      showToast(`Sent ${amount} ⭐ to @${post.authorUsername}!`);
+    }
+
+    function openStarsWalletModal() {
+      haptic('light');
+      state.starsBalance += 100;
+      updateStarsHeader();
+      saveState();
+      showToast('Added +100 Demo Telegram Stars! ⭐');
+    }
+
+    function updateStarsHeader() {
+      document.getElementById('header-stars-count').textContent = state.starsBalance;
+    }
+
+    // 10. Comments System
+    function openComments(postId) {
+      haptic('light');
+      currentCommentPostId = postId;
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+
+      document.getElementById('comment-user-avatar').src = state.currentUser.avatar;
+      const list = document.getElementById('comments-list');
+
+      if (post.comments.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No comments yet. Start the conversation! 💬</div>`;
+      } else {
+        list.innerHTML = post.comments.map(c => `
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-full ${c.isAnonymous ? 'bg-purple-600 text-white' : 'bg-sky-500/15 text-sky-500'} flex items-center justify-center font-bold text-xs shrink-0 uppercase">
+              ${c.isAnonymous ? '👻' : c.user.charAt(0)}
+            </div>
+            <div class="flex-1 ${c.isAnonymous ? 'bg-purple-500/10 border border-purple-500/20' : 'bg-slate-100 dark:bg-slate-800'} rounded-2xl px-3 py-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs">${c.isAnonymous ? c.user : `@${c.user}`}</span>
+                  ${c.isAnonymous ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-600 dark:text-purple-300">Anon</span>' : ''}
+                </div>
+                <span class="text-[10px] text-slate-400">${c.time}</span>
+              </div>
+              <p class="text-xs text-slate-700 dark:text-slate-200 mt-0.5">${c.text}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      toggleCommentAvatarMode();
+      document.getElementById('modal-comments').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleCommentAvatarMode() {
+      const isAnon = document.getElementById('comment-anonymous-toggle')?.checked;
+      const normalAv = document.getElementById('comment-user-avatar');
+      const ghostAv = document.getElementById('comment-ghost-avatar');
+      const input = document.getElementById('comment-input');
+      if (isAnon) {
+        normalAv.classList.add('hidden');
+        ghostAv.classList.remove('hidden');
+        input.placeholder = 'Comment anonymously as Ghost...';
+      } else {
+        normalAv.classList.remove('hidden');
+        ghostAv.classList.add('hidden');
+        input.placeholder = 'Add a comment...';
+      }
+    }
+
+    function submitComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim();
+      if (!text || !currentCommentPostId) return;
+
+      const isAnon = document.getElementById('comment-anonymous-toggle')?.checked;
+      const ghostTag = `Ghost #${Math.floor(1000 + Math.random() * 9000)}`;
+
+      const post = state.posts.find(p => p.id === currentCommentPostId);
+      if (post) {
+        haptic('success');
+        post.comments.push({
+          user: isAnon ? ghostTag : state.currentUser.username.replace('@', ''),
+          isAnonymous: Boolean(isAnon),
+          text,
+          time: 'Just now'
+        });
+        saveState();
+        input.value = '';
+        openComments(currentCommentPostId);
+        renderFeed();
+      }
+    }
+
+    // 11. Create New Post Flow (FileReader + Canvas Compression)
+    function openCreatePostModal() {
+      haptic('light');
+      const presetContainer = document.getElementById('preset-photos-list');
+      presetContainer.innerHTML = PRESET_IMAGES.map(url => `
+        <img 
+          src="${url}" 
+          onclick="selectPresetPhoto('${url}')" 
+          class="w-14 h-14 rounded-xl object-cover cursor-pointer border-2 border-transparent hover:border-sky-500 shrink-0 transition"
+        />
+      `).join('');
+      document.getElementById('modal-create-post').classList.remove('hidden');
+    }
+
+    function selectPresetPhoto(url) {
+      haptic('light');
+      document.getElementById('new-post-preview').src = url;
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        // Compress image via Canvas so localStorage doesn't exceed quota
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_SIZE = 720;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > MAX_SIZE) {
+            height *= MAX_SIZE / width;
+            width = MAX_SIZE;
+          } else if (height > MAX_SIZE) {
+            width *= MAX_SIZE / height;
+            height = MAX_SIZE;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('new-post-preview').src = compressedDataUrl;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitNewPost() {
+      const isTextPost = postMediaMode === 'text';
+      const image = isTextPost ? '' : document.getElementById('new-post-preview').src;
+      const caption = document.getElementById('new-post-caption').value.trim() || (postAnonState ? 'Sharing an anonymous thought on Eleuthería 🎭✨' : 'Sharing a new moment on Eleuthería! ✨');
+      const location = document.getElementById('new-post-location').value.trim();
+      const category = document.getElementById('new-post-category').value;
+
+      const newPost = {
+        id: 'post_' + Date.now(),
+        isAnonymous: postAnonState,
+        ownerId: state.currentUser.id,
+        authorName: postAnonState ? state.anonAlias : state.currentUser.name,
+        authorUsername: postAnonState ? 'anonymous' : state.currentUser.username.replace('@', ''),
+        authorAvatar: postAnonState ? ANON_AVATAR_SVG : state.currentUser.avatar,
+        verified: !postAnonState,
+        location: location || (postAnonState ? 'Hidden Location' : ''),
+        category,
+        isTextPost,
+        textCardTheme: selectedTextCardTheme,
+        image,
+        caption,
+        likes: 1,
+        likedByMe: true,
+        starsReceived: 0,
+        timestamp: 'Just now',
+        comments: []
+      };
+
+      haptic('success');
+      state.posts.unshift(newPost);
+      saveState();
+
+      // Reset form & close modal
+      document.getElementById('new-post-caption').value = '';
+      document.getElementById('new-post-location').value = '';
+      closeModal('modal-create-post');
+      switchTab('home');
+      showToast(postAnonState ? `🎭 Published anonymously as ${state.anonAlias}!` : 'Post published to your feed! 🚀');
+    }
+
+    // 12. Explore & Search Tab
+    function renderExplore() {
+      const categories = ['All', 'Trending', 'Confessions', 'Photography', 'Crypto & Tech', 'Travel', 'Art'];
+      const catContainer = document.getElementById('explore-categories');
+      catContainer.innerHTML = categories.map(cat => `
+        <button 
+          onclick="setExploreCategory('${cat}')" 
+          class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition ${
+            activeExploreCategory === cat 
+              ? 'bg-sky-500 text-white' 
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+          }"
+        >
+          ${cat}
+        </button>
+      `).join('');
+
+      const query = (document.getElementById('explore-search-input')?.value || '').toLowerCase();
+      const filtered = state.posts.filter(p => {
+        const matchesCat = activeExploreCategory === 'All' || activeExploreCategory === 'Trending' || p.category === activeExploreCategory;
+        const matchesQuery = p.caption.toLowerCase().includes(query) || p.authorUsername.toLowerCase().includes(query) || p.authorName.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const grid = document.getElementById('explore-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-3 py-12 text-center text-xs text-slate-500 bg-white dark:bg-slate-900">No matching posts found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(post => `
+        <div onclick="openPostDetail('${post.id}')" class="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer group">
+          ${post.isTextPost ? `
+            <div class="w-full h-full p-2.5 flex items-center justify-center text-center ${TEXT_CARD_THEMES[post.textCardTheme] || TEXT_CARD_THEMES.eleutheria}">
+              <p class="text-[11px] font-bold line-clamp-4 leading-snug">${post.caption}</p>
+            </div>
+          ` : `
+            <img src="${post.image}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          `}
+          ${post.isAnonymous ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/65 text-[#FF7F50] text-[9px] font-bold">🎭 Anon</span>` : ''}
+          <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-3 text-white text-xs font-bold">
+            <span>❤️ ${post.likes}</span>
+            <span>💬 ${post.comments.length}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setExploreCategory(cat) {
+      haptic('light');
+      activeExploreCategory = cat;
+      renderExplore();
+    }
+
+    function openPostDetail(postId) {
+      const post = state.posts.find(p => p.id === postId);
+      if (!post) return;
+      document.getElementById('post-detail-content').innerHTML = buildPostCardHTML(post);
+      document.getElementById('modal-post-detail').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // 13. Activity / Notifications Tab
+    function renderActivity() {
+      const list = document.getElementById('activity-list');
+      list.innerHTML = state.activities.map(act => `
+        <div class="px-4 py-3 flex items-center justify-between ${act.unread ? 'bg-sky-500/5' : ''}">
+          <div class="flex items-center gap-3">
+            <img src="${act.avatar}" class="w-10 h-10 rounded-full object-cover" />
+            <div class="text-xs">
+              <span class="font-bold">@${act.user}</span> ${act.text}
+              <div class="text-[11px] text-slate-400 mt-0.5">${act.time}</div>
+            </div>
+          </div>
+          ${act.unread ? '<span class="w-2 h-2 rounded-full bg-sky-500"></span>' : ''}
+        </div>
+      `).join('');
+    }
+
+    function markAllNotificationsRead() {
+      haptic('light');
+      state.activities.forEach(a => a.unread = false);
+      document.getElementById('activity-badge').classList.add('hidden');
+      saveState();
+      renderActivity();
+      showToast('All caught up!');
+    }
+
+    // 14. User Profile Tab & Edit Profile
+    function renderProfile() {
+      const myUsername = state.currentUser.username.replace('@', '');
+      const myPosts = state.posts.filter(p => p.ownerId === state.currentUser.id || (!p.isAnonymous && p.authorUsername === myUsername));
+      const myAnonPosts = myPosts.filter(p => p.isAnonymous);
+      const savedPostsList = state.posts.filter(p => state.savedPosts.includes(p.id));
+
+      document.getElementById('profile-avatar').src = state.currentUser.avatar;
+      document.getElementById('profile-name').textContent = state.currentUser.name;
+      document.getElementById('profile-username').textContent = state.currentUser.username;
+      document.getElementById('profile-bio').textContent = state.currentUser.bio;
+
+      document.getElementById('profile-posts-count').textContent = myPosts.length;
+      document.getElementById('profile-followers-count').textContent = state.currentUser.followers.toLocaleString();
+      document.getElementById('profile-following-count').textContent = state.following.length;
+
+      const items = activeProfileTab === 'posts'
+        ? myPosts
+        : activeProfileTab === 'anonymous'
+          ? myAnonPosts
+          : savedPostsList;
+      const grid = document.getElementById('profile-grid');
+
+      if (items.length === 0) {
+        const emptyTitle = activeProfileTab === 'posts'
+          ? 'No posts yet'
+          : activeProfileTab === 'anonymous'
+            ? 'No anonymous posts yet'
+            : 'No saved posts yet';
+        const emptySub = activeProfileTab === 'posts'
+          ? 'Tap + below to share your first post!'
+          : activeProfileTab === 'anonymous'
+            ? 'Turn on Anonymous Mode when creating a post to whisper safely.'
+            : 'Bookmark posts in your feed to save them here.';
+
+        grid.innerHTML = `
+          <div class="col-span-3 py-12 text-center bg-white dark:bg-slate-900 space-y-1">
+            <p class="text-xs font-semibold text-slate-500">${emptyTitle}</p>
+            <p class="text-[11px] text-slate-400">${emptySub}</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(post => `
+        <div onclick="openPostDetail('${post.id}')" class="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer">
+          ${post.isTextPost ? `
+            <div class="w-full h-full p-2.5 flex items-center justify-center text-center ${TEXT_CARD_THEMES[post.textCardTheme] || TEXT_CARD_THEMES.eleutheria}">
+              <p class="text-[11px] font-bold line-clamp-4 leading-snug">${post.caption}</p>
+            </div>
+          ` : `
+            <img src="${post.image}" class="w-full h-full object-cover hover:opacity-90 transition" />
+          `}
+          ${post.isAnonymous ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[#FF7F50] text-[9px] font-bold">🎭 Anon</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function setProfileTab(tab) {
+      haptic('light');
+      activeProfileTab = tab;
+      const postsBtn = document.getElementById('ptab-posts');
+      const anonBtn = document.getElementById('ptab-anonymous');
+      const savedBtn = document.getElementById('ptab-saved');
+
+      const activeClass = 'flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 border-sky-500 text-sky-500';
+      const inactiveClass = 'flex-1 py-2.5 flex items-center justify-center gap-1.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400';
+
+      postsBtn.className = tab === 'posts' ? activeClass : inactiveClass;
+      anonBtn.className = tab === 'anonymous' ? activeClass : inactiveClass;
+      savedBtn.className = tab === 'saved' ? activeClass : inactiveClass;
+      renderProfile();
+    }
+
+    function openEditProfileModal() {
+      haptic('light');
+      document.getElementById('edit-name-input').value = state.currentUser.name;
+      document.getElementById('edit-username-input').value = state.currentUser.username;
+      document.getElementById('edit-bio-input').value = state.currentUser.bio;
+      document.getElementById('modal-edit-profile').classList.remove('hidden');
+    }
+
+    function saveProfileEdits() {
+      const name = document.getElementById('edit-name-input').value.trim();
+      let username = document.getElementById('edit-username-input').value.trim();
+      const bio = document.getElementById('edit-bio-input').value.trim();
+
+      if (name) state.currentUser.name = name;
+      if (username) state.currentUser.username = username.startsWith('@') ? username : `@${username}`;
+      state.currentUser.bio = bio;
+
+      haptic('success');
+      saveState();
+      closeModal('modal-edit-profile');
+      renderProfile();
+      showToast('Profile updated!');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // 14B. Publish & Deployment Bundle Helpers
+    let activeDeployConfig = 'vercel';
+
+    const DEPLOY_CONFIGS = {
+      vercel: JSON.stringify({
+        version: 2,
+        rewrites: [
+          { source: '/(.*)', destination: '/index.html' }
+        ],
+        headers: [
+          {
+            source: '/(.*)',
+            headers: [
+              { key: 'X-Content-Type-Options', value: 'nosniff' },
+              { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }
+            ]
+          }
+        ]
+      }, null, 2),
+      netlify: `[build]\n  publish = "."\n\n[[redirects]]\n  from = "/*"\n  to = "/index.html"\n  status = 200\n\n[[headers]]\n  for = "/*"\n  [headers.values]\n    X-Content-Type-Options = "nosniff"\n    Referrer-Policy = "strict-origin-when-cross-origin"\n`
+    };
+
+    function openPublishModal() {
+      haptic('light');
+      switchDeployConfigTab(activeDeployConfig);
+      document.getElementById('modal-publish-setup').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function switchDeployConfigTab(tab) {
+      haptic('light');
+      activeDeployConfig = tab;
+      const vercelBtn = document.getElementById('cfg-tab-vercel');
+      const netlifyBtn = document.getElementById('cfg-tab-netlify');
+      const codeEl = document.getElementById('deploy-config-code');
+      const copyLabel = document.getElementById('copy-config-label');
+
+      if (tab === 'vercel') {
+        vercelBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition';
+        netlifyBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
+      } else {
+        netlifyBtn.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition';
+        vercelBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 transition';
+      }
+
+      if (codeEl) codeEl.textContent = DEPLOY_CONFIGS[tab];
+      if (copyLabel) copyLabel.textContent = 'Copy';
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+        haptic('success');
+        showToast(successMsg);
+      } catch (err) {
+        haptic('error');
+        showToast('Could not copy automatically.');
+      }
+    }
+
+    function getCleanIndexHtmlSource() {
+      const clone = document.documentElement.cloneNode(true);
+      const publishModal = clone.querySelector('#modal-publish-setup');
+      if (publishModal) {
+        publishModal.classList.add('hidden');
+      }
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadIndexHtml() {
+      try {
+        const htmlContent = getCleanIndexHtmlSource();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        haptic('success');
+        showToast('Downloaded index.html ready for HTTPS hosting!');
+      } catch (err) {
+        haptic('error');
+        showToast('Download failed in this frame. Use Copy HTML instead.');
+      }
+    }
+
+    function copyIndexHtml() {
+      copyTextFallback(getCleanIndexHtmlSource(), 'Copied index.html to clipboard!');
+    }
+
+    function copyActiveDeployConfig() {
+      const content = DEPLOY_CONFIGS[activeDeployConfig] || '';
+      const fileName = activeDeployConfig === 'vercel' ? 'vercel.json' : 'netlify.toml';
+      copyTextFallback(content, `Copied ${fileName}!`);
+      const copyLabel = document.getElementById('copy-config-label');
+      if (copyLabel) {
+        copyLabel.textContent = 'Copied';
+        setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1800);
+      }
+    }
+
+    function copyBotFatherChecklist() {
+      const checklist = [
+        'Eleuthería Telegram Mini App Setup Checklist:',
+        '1. Host index.html (plus vercel.json or netlify.toml) over HTTPS.',
+        '2. Open @BotFather -> send /newbot -> save the HTTP API token.',
+        '3. Send /newapp -> pick bot -> enter Eleuthería -> paste HTTPS URL.',
+        '4. Send /setmenubutton -> set button text & HTTPS URL to launch in chat.'
+      ].join('\n');
+      copyTextFallback(checklist, 'Copied @BotFather setup checklist!');
+    }
+
+    // 15. Initial Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      updateHeaderAnonUI();
+      updateStarsHeader();
+      renderStories();
+      renderFeed();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
